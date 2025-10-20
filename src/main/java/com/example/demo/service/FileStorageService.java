@@ -27,7 +27,7 @@ public class FileStorageService {
 
     private static final String UPLOAD_DIR = "C:/upload/product";
 
-    public List<File> saveFiles(List<MultipartFile> multipartFiles) {
+    public List<File> save(List<MultipartFile> multipartFiles) {
         List<File> savedFiles = new ArrayList<>();
         if (multipartFiles == null || multipartFiles.isEmpty()) return savedFiles;
 
@@ -64,7 +64,7 @@ public class FileStorageService {
         return savedFiles;
     }
 
-    public void deleteFile(String keyName) {
+    public void delete(String keyName) {
         if (keyName == null || keyName.equals("default.png")) return;
         try {
             Path path = Paths.get(UPLOAD_DIR).resolve(keyName);

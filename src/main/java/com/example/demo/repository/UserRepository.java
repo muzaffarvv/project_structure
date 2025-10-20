@@ -21,7 +21,6 @@ public interface UserRepository extends JpaRepository<User, String> {
     @Query("select u from User u where u.active = false")
     List<User> findAllNotActiveUsers();
 
-    User findUserByUsername(String username);
     boolean existsByUsername(String username);
     boolean existsByEmail(String email);
 

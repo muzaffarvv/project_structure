@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.swing.text.html.StyleSheet;
 import java.util.List;
 
 @Service
@@ -26,13 +27,22 @@ public class ProductService {
     @Transactional
     public Product save(ProductDTO dto, List<MultipartFile> files) {
 
-        Brand brand = dto.brandId() != null ? brandService.getBrandById(dto.brandId()) : null;
+        Brand brand = dto.brandId() != null ? brandService.getById(dto.brandId()) : null;
         Category category = dto.categoryId() != null ? categoryService.getById(dto.categoryId()) : null;
         List<Tag> tags = dto.tagIds() != null ? tagService.getAllByIds(dto.tagIds()) : null;
 
-        List<File> savedFiles = fileStorageService.saveFiles(files);
+        List<File> savedFiles = fileStorageService.save(files);
 
-        Product product = Product.builder().name(dto.name()).description(dto.description()).price(dto.price() != null ? dto.price() : 0).profit(dto.profit() != null ? dto.profit() : 0).weight(dto.weight() != null ? dto.weight() : 0.0).brand(brand).category(category).tags(tags).build();
+        Product product = Product.builder()
+                .name(dto.name())
+                .description(dto.description())
+                .price(dto.price() != null ? dto.price() : 0)
+                .profit(dto.profit() != null ? dto.profit() : 0)
+                .weight(dto.weight() != null ? dto.weight() : 0.0)
+                .brand(brand)
+                .category(category)
+                .tags(tags)
+                .build();
 
         for (File f : savedFiles) {
             f.setProduct(product);
@@ -43,8 +53,8 @@ public class ProductService {
     }
 
     @Transactional
-    public Product updateProduct(String id, ProductDTO dto, List<MultipartFile> files) {
-        Product product = getProductById(id);
+    public Product update(String id, ProductDTO dto, List<MultipartFile> files) {
+        Product product = getById(id);
 
         product.setName(dto.name());
         product.setDescription(dto.description());
@@ -52,7 +62,7 @@ public class ProductService {
         product.setProfit(dto.profit() != null ? dto.profit() : 0);
         product.setWeight(dto.weight() != null ? dto.weight() : 0.0);
         if (dto.brandId() != null) {
-            product.setBrand(brandService.getBrandById(dto.brandId()));
+            product.setBrand(brandService.getById(dto.brandId()));
         }
         if (dto.categoryId() != null) {
             product.setCategory(categoryService.getById(dto.categoryId()));
@@ -68,10 +78,10 @@ public class ProductService {
         if (files != null && !files.isEmpty()) {
             List<File> oldFiles = fileStorageService.findAllByProduct(product);
 
-            oldFiles.forEach(oldFile -> fileStorageService.deleteFile(oldFile.getKey_name()));
+            oldFiles.forEach(oldFile -> fileStorageService.delete(oldFile.getKey_name()));
             fileStorageService.deleteAll(oldFiles);
 
-            List<File> newFiles = fileStorageService.saveFiles(files);
+            List<File> newFiles = fileStorageService.save(files);
             newFiles.forEach(file -> file.setProduct(product));
         }
 
@@ -80,8 +90,8 @@ public class ProductService {
     }
 
     @Transactional
-    public void deleteProductById(String id) {
-        Product product = getProductById(id);
+    public void deleteById(String id) {
+        Product product = getById(id);
 
         product.setDeleted(true);
         productRepo.save(product);
@@ -89,21 +99,25 @@ public class ProductService {
     }
 
     @Transactional
-    public Product getProductById(String id) {
+    public Product getById(String id) {
         return productRepo.findActiveById(id)
                 .orElseThrow(() -> new ProductNotFoundException("Product not found, id: " + id));
     }
 
     @Transactional
-    public List<Product> getAllProducts() {
+    public List<Product> getAllNonDeleted() {
         return productRepo.findAllActive();
     }
 
     @Transactional
-    public List<Product> getAllDeletedProducts() {
+    public List<Product> getAllDeleted() {
         return productRepo.findAllDeleted();
     }
 
+    @Transactional
+    public List<Product> getAllOrderedByDeleted() {
+        return productRepo.findAllOrderByDeleted();
+    }
 
 
 

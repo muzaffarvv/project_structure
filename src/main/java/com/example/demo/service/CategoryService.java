@@ -53,6 +53,11 @@ public class CategoryService {
         return categoryRepo.save(category);
     }
 
+    @Transactional
+    public void deleteById(String id) {
+        categoryRepo.deleteById(id);
+    }
+
 
 }
 

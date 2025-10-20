@@ -1,9 +1,11 @@
 package com.example.demo.model;
 
 import com.example.demo.base.BaseModel;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
@@ -37,11 +39,14 @@ public class User extends BaseModel {
     @Builder.Default
     private boolean active = true;
 
-    @Column(name = "created_at", updatable = false, columnDefinition = "TIMESTAMP")
-    private LocalDateTime createdAt;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+    @Column(name = "created_at", updatable = false)
+    private Instant createdAt;
 
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     @Column(name = "updated_at")
-    private LocalDateTime updatedAt;
+    private Instant updatedAt;
+
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
@@ -53,12 +58,12 @@ public class User extends BaseModel {
 
     @PrePersist
     protected void onCreate() {
-        createdAt = LocalDateTime.now();
+        createdAt = Instant.now();
         updatedAt = createdAt;
     }
 
     @PreUpdate
     protected void onUpdate() {
-        updatedAt = LocalDateTime.now();
+        updatedAt = Instant.now();
     }
 }

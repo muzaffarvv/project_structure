@@ -34,9 +34,9 @@ public class UserController {
     @DeleteMapping("/{id}")
     public ResponseEntity<ResponseVO<String>> deleteUser(@PathVariable String id) {
         log.info("Deleting user with ID: {}", id);
-        userService.deleteUserById(id);
+        userService.deleteById(id);
         log.warn("User deleted (ID: {})", id);
-        return ResponseEntity.ok(new ResponseVO<>("User deleted successfully!"));
+        return ResponseEntity.ok(new ResponseVO<>("User deleted"));
     }
 
     @PatchMapping("/toggle/{id}")
@@ -64,7 +64,7 @@ public class UserController {
     @GetMapping
     public ResponseEntity<ResponseVO<List<User>>> getAllUsers() {
         log.info("Fetching all users...");
-        List<User> users = userService.getAllActiveUsers();
+        List<User> users = userService.getAllActive();
         return ResponseEntity.ok(new ResponseVO<>(users));
     }
 }

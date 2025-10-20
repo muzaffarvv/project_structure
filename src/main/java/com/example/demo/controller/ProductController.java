@@ -44,31 +44,31 @@ public class ProductController {
     ) {
         log.info("Update a product: {}", dto);
         log.info("Number of downloaded files: {}", files != null ? files.size() : 0);
-        Product product = productService.updateProduct(id, dto, files);
+        Product product = productService.update(id, dto, files);
         log.info("Product updated: {}", product);
         return ResponseEntity.ok(new ResponseVO<>(product));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ResponseVO<String>> delete(@PathVariable String id) {
-        productService.deleteProductById(id);
+        productService.deleteById(id);
         return ResponseEntity.ok(new ResponseVO<>("Product deleted"));
     }
 
     @GetMapping//       getAllActiveProducts
     public ResponseEntity<ResponseVO<List<Product>>> getAll() {
-        return ResponseEntity.ok(new ResponseVO<>(productService.getAllProducts()));
+        return ResponseEntity.ok(new ResponseVO<>(productService.getAllNonDeleted()));
     }
 
     @GetMapping("/deleted")
     public ResponseEntity<ResponseVO<List<Product>>> getAllDeleted() {
-        return ResponseEntity.ok(new ResponseVO<>(productService.getAllDeletedProducts()));
+        return ResponseEntity.ok(new ResponseVO<>(productService.getAllDeleted()));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<ResponseVO<Product>> getById(@PathVariable String id) {
         log.info("Get Product id : {}", id);
-        return ResponseEntity.ok(new ResponseVO<>(productService.getProductById(id)));
+        return ResponseEntity.ok(new ResponseVO<>(productService.getById(id)));
     }
 
 }

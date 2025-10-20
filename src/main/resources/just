@@ -1,0 +1,22 @@
+{
+    "status": 200,
+    "errors": null,
+    "timestamp": "2025-10-20T13:45:00.000000",
+    "data": {
+        "user": {
+            "id": "8f3a1a2c-...etc",
+            "fullName": "Muzaffar Xomitaliyev",
+            "username": "muzaffar01",
+            "email": "muzaffar01@gmail.com",
+            "roles": [
+                {
+                    "code": "ROLE_USER",
+                    "name": "User"
+                }
+            ]
+        },
+        "accessToken": "eyJhbGciOiJIUzI1NiJ9...",
+        "refreshToken": "eyJhbGciOiJIUzI1NiJ9...",
+        "expiresIn": 3600000
+    }
+}

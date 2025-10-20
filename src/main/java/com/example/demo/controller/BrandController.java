@@ -35,7 +35,7 @@ public class BrandController {
             @PathVariable String id,
             @Valid @RequestBody BrandDTO dto
     ) {
-        Brand brand = brandService.updateBrand(id, dto);
+        Brand brand = brandService.update(id, dto);
 
         log.info("Brand updated {}", brand);
         return ResponseEntity.ok(new ResponseVO<>(brand));
@@ -43,15 +43,15 @@ public class BrandController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ResponseVO<String>> deleteBrand(@PathVariable String id) {
-        brandService.deleteBrandById(id);
-        log.info("Delete Brand id: {}", brandService.getBrandById(id));
+        brandService.deleteById(id);
+        log.info("Delete Brand id: {}", brandService.getById(id));
         return ResponseEntity.ok(new ResponseVO<>("Brand deleted "));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<ResponseVO<Brand>> getBrandById(@PathVariable String id) {
         log.info("Get Brand id : {}", id);
-        return ResponseEntity.ok(new ResponseVO<>(brandService.getBrandById(id)));
+        return ResponseEntity.ok(new ResponseVO<>(brandService.getById(id)));
     }
 
     @GetMapping

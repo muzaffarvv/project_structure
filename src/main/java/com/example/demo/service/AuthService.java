@@ -1,7 +1,10 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.AuthResponseDTO;
 import com.example.demo.dto.UserDTO;
 import com.example.demo.model.User;
+import com.example.demo.security.JwtUtil;
+import com.example.demo.security.RefreshToken;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -15,15 +18,23 @@ public class AuthService {
 
     private final UserService userService;
     private final PasswordEncoder passwordEncoder;
+    private final JwtUtil jwtUtil;
+    private final RefreshTokenService refreshTokenService;
+    private final AuthResponseMapper authResponseMapper;
 
     @Transactional
-    public User register(UserDTO userDTO) {
+    public AuthResponseDTO register(UserDTO userDTO) {
         log.info("Register request: {}", userDTO.username());
-        return userService.save(userDTO);
+        User user = userService.save(userDTO);
+
+        String accessToken = jwtUtil.generateToken(user.getUsername());
+        RefreshToken refreshToken = refreshTokenService.create(user.getId());
+
+        return authResponseMapper.toDTO(user, accessToken, refreshToken);
     }
 
     @Transactional(readOnly = true)
-    public User login(String username, String password) {
+    public AuthResponseDTO login(String username, String password) {
         log.info("Login attempt for username: {}", username);
 
         User user = userService.getByUsername(username);
@@ -36,8 +47,9 @@ public class AuthService {
             throw new IllegalArgumentException("Invalid username or password");
         }
 
-        return user;
+        String accessToken = jwtUtil.generateToken(username);
+        RefreshToken refreshToken = refreshTokenService.create(user.getId());
+
+        return authResponseMapper.toDTO(user, accessToken, refreshToken);
     }
 }
-
-

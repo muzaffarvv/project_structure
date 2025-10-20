@@ -29,8 +29,8 @@ public class BrandService {
     }
 
     @Transactional
-    public Brand updateBrand(String id, BrandDTO dto) {
-        Brand brand = getBrandById(id);
+    public Brand update(String id, BrandDTO dto) {
+        Brand brand = getById(id);
 
         brand.setName(dto.name());
         brand.setCountry(dto.country());
@@ -39,7 +39,7 @@ public class BrandService {
     }
 
     @Transactional
-    public Brand getBrandById(String id) {
+    public Brand getById(String id) {
         return brandRepo.findById(id)
                 .orElseThrow(() -> new BrandNotFoundException("Brand not found, id" + id));
     }
@@ -50,7 +50,7 @@ public class BrandService {
     }
 
     @Transactional
-    public void deleteBrandById(String id) {
+    public void deleteById(String id) {
         log.info("Brand deleted {}", id);
         brandRepo.deleteById(id);
     }
