@@ -36,7 +36,7 @@ public class UserController {
         log.info("Deleting user with ID: {}", id);
         userService.deleteUserById(id);
         log.warn("User deleted (ID: {})", id);
-        return ResponseEntity.ok(new ResponseVO<>("User deleted successfully!"));
+        return ResponseEntity.ok(new ResponseVO<>("User deleted"));
     }
 
     @PatchMapping("/toggle/{id}")

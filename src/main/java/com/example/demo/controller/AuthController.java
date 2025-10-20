@@ -1,5 +1,6 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.LoginDTO;
 import com.example.demo.dto.UserDTO;
 import com.example.demo.exceptions.ResponseVO;
 import com.example.demo.model.User;
@@ -30,9 +31,9 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<ResponseVO<String>> login(@Valid @RequestBody UserDTO userDTO) {
-        log.info("Login request received for username: {}", userDTO.username());
-        User user = authService.login(userDTO.username(), userDTO.password());
+    public ResponseEntity<ResponseVO<String>> login(@Valid @RequestBody LoginDTO loginDTO) {
+        log.info("Login request received for username: {}", loginDTO.username());
+        User user = authService.login(loginDTO.username(), loginDTO.password());
         String token = jwtUtil.generateToken(user.getUsername());
         log.info("User logged in successfully: {}", user.getUsername());
         return ResponseEntity.ok(new ResponseVO<>("Bearer " + token));
