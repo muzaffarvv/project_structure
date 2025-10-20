@@ -3,7 +3,8 @@ package com.example.demo.service;
 import com.example.demo.dto.CategoryDTO;
 import com.example.demo.exceptions.CategoryNotFoundException;
 import com.example.demo.model.Category;
-import com.example.demo.repository.CategoryRepository;
+import com.example.demo.repository.CategoryRepo;
+import com.example.demo.utils.CurrentUser;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
@@ -15,7 +16,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @Log4j2
 public class CategoryService {
-    private final CategoryRepository categoryRepo;
+    private final CategoryRepo categoryRepo;
 
     @Transactional
     public Category getById(String id) {
@@ -34,6 +35,7 @@ public class CategoryService {
                 .name(categoryDTO.name())
                 .parentId(categoryDTO.parentId())
                 .build();
+        category.setCreatedBy(CurrentUser.getCurrentUser());
         log.info("Created category {}", category);
         return categoryRepo.save(category);
     }

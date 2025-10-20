@@ -26,9 +26,7 @@ import java.util.NoSuchElementException;
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
-    /**
-     * 400 - Bean Validation (DTO validation)
-     */
+    /// 400 - Bean Validation (DTO validation)
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ResponseVO<Void>> handleValidationExceptions(
             MethodArgumentNotValidException ex, HttpServletRequest request
@@ -43,9 +41,7 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.BAD_REQUEST, errors, ex, request);
     }
 
-    /**
-     * 400 - Hibernate ConstraintViolation (database-level validation)
-     */
+    /// 400 - Hibernate ConstraintViolation (database-level validation)
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ResponseVO<Void>> handleConstraintViolation(
             ConstraintViolationException ex, HttpServletRequest request
@@ -57,9 +53,7 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.BAD_REQUEST, errors, ex, request);
     }
 
-    /**
-     * 400 - Missing part in multipart/form-data
-     */
+    /// 400 - Missing part in multipart/form-data
     @ExceptionHandler(MissingServletRequestPartException.class)
     public ResponseEntity<ResponseVO<Void>> handleMissingPart(
             MissingServletRequestPartException ex, HttpServletRequest request
@@ -70,9 +64,7 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.BAD_REQUEST, error, ex, request);
     }
 
-    /**
-     * 400 - Invalid JSON structure
-     */
+    /// 400 - Invalid JSON structure
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ResponseVO<Void>> handleInvalidJson(
             HttpMessageNotReadableException ex, HttpServletRequest request
@@ -82,9 +74,7 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.BAD_REQUEST, error, ex, request);
     }
 
-    /**
-     * 400 - Data integrity (duplicate key, FK constraint)
-     */
+    /// 400 - Data integrity (duplicate key, FK constraint)
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ResponseVO<Void>> handleDataIntegrity(
             DataIntegrityViolationException ex, HttpServletRequest request
@@ -94,9 +84,7 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.BAD_REQUEST, error, ex, request);
     }
 
-    /**
-     * 401 - Invalid login credentials
-     */
+    /// 401 - Invalid login credentials
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ResponseVO<Void>> handleBadCredentials(
             BadCredentialsException ex, HttpServletRequest request
@@ -105,9 +93,7 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.UNAUTHORIZED, error, ex, request);
     }
 
-    /**
-     * 401 - JWT token expired
-     */
+    /// 401 - JWT token expired
     @ExceptionHandler(ExpiredJwtException.class)
     public ResponseEntity<ResponseVO<Void>> handleExpiredJwt(
             ExpiredJwtException ex, HttpServletRequest request
@@ -117,8 +103,16 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 403 - Access denied
+     * 401 Unauthorized
      */
+    @ExceptionHandler(TokenException.class)
+    public ResponseEntity<ResponseVO<String>> handleRefreshTokenException(TokenException ex) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(new ResponseVO<>(ex.getMessage()));
+    }
+
+
+    /// 403 - Access denied
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ResponseVO<Void>> handleAccessDenied(
             AccessDeniedException ex, HttpServletRequest request
@@ -127,9 +121,7 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.FORBIDDEN, error, ex, request);
     }
 
-    /**
-     * 404 - Entity or record not found
-     */
+    /// 404 - Entity or record not found
     @ExceptionHandler({EntityNotFoundException.class, NoSuchElementException.class, EmptyResultDataAccessException.class})
     public ResponseEntity<ResponseVO<Void>> handleNotFound(
             Exception ex, HttpServletRequest request
@@ -138,9 +130,7 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.NOT_FOUND, error, ex, request);
     }
 
-    /**
-     * 404 - File not found
-     */
+    /// 404 - File not found
     @ExceptionHandler(FileNotFoundException.class)
     public ResponseEntity<ResponseVO<Void>> handleFileNotFound(
             FileNotFoundException ex, HttpServletRequest request
@@ -149,9 +139,7 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.NOT_FOUND, error, ex, request);
     }
 
-    /**
-     * 500 - File IO issues
-     */
+    /// 500 - File IO issues
     @ExceptionHandler(IOException.class)
     public ResponseEntity<ResponseVO<Void>> handleFileIOException(
             IOException ex, HttpServletRequest request
@@ -160,9 +148,7 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.INTERNAL_SERVER_ERROR, error, ex, request);
     }
 
-    /**
-     * 400 - Custom business validation
-     */
+    /// 400 - Custom business validation
     @ExceptionHandler(ValidationException.class)
     public ResponseEntity<ResponseVO<Void>> handleCustomValidation(
             ValidationException ex, HttpServletRequest request
@@ -170,9 +156,7 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.BAD_REQUEST, ex.getErrors(), ex, request);
     }
 
-    /**
-     * 500 - Fallback for unexpected errors
-     */
+    /// 500 - Fallback for unexpected errors
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ResponseVO<Void>> handleGenericException(
             Exception ex, HttpServletRequest request

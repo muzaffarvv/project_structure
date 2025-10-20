@@ -2,9 +2,11 @@ package com.example.demo.service;
 
 import com.example.demo.dto.AuthResponseDTO;
 import com.example.demo.dto.UserDTO;
+import com.example.demo.exceptions.TokenException;
 import com.example.demo.model.User;
 import com.example.demo.security.JwtUtil;
 import com.example.demo.security.RefreshToken;
+import com.example.demo.utils.AuthResponseBuilder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -20,20 +22,24 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final RefreshTokenService refreshTokenService;
-    private final AuthResponseMapper authResponseMapper;
 
     @Transactional
-    public AuthResponseDTO register(UserDTO userDTO) {
+    public boolean register(UserDTO userDTO) {
         log.info("Register request: {}", userDTO.username());
-        User user = userService.save(userDTO);
+        User savedUser = userService.save(userDTO);
 
-        String accessToken = jwtUtil.generateToken(user.getUsername());
-        RefreshToken refreshToken = refreshTokenService.create(user.getId());
-
-        return authResponseMapper.toDTO(user, accessToken, refreshToken);
+        if (savedUser != null) {
+            log.info("User registered successfully: {}", savedUser.getUsername());
+            savedUser.setCreatedBy(savedUser);
+            return true;
+        } else {
+            log.warn("User registration failed for: {}", userDTO.username());
+            return false;
+        }
     }
 
-    @Transactional(readOnly = true)
+
+    @Transactional
     public AuthResponseDTO login(String username, String password) {
         log.info("Login attempt for username: {}", username);
 
@@ -48,8 +54,34 @@ public class AuthService {
         }
 
         String accessToken = jwtUtil.generateToken(username);
-        RefreshToken refreshToken = refreshTokenService.create(user.getId());
+        RefreshToken refreshToken = refreshTokenService.create(user);
 
-        return authResponseMapper.toDTO(user, accessToken, refreshToken);
+        return AuthResponseBuilder.toDTO(user, accessToken, refreshToken);
+    }
+
+    @Transactional
+    public AuthResponseDTO.TokenInfo refreshToken(String refreshToken) {
+
+        RefreshToken token = refreshTokenService.getByToken(refreshToken)
+                .orElseThrow(() -> new TokenException("Refresh token not found"));
+
+        if (refreshTokenService.isTokenExpired(token)) {
+            refreshTokenService.delete(token);
+            throw new TokenException("Refresh token expired. Please Login again.");
+        }
+
+        User user = token.getUser();
+
+        refreshTokenService.delete(token);
+
+        String newAccessToken = jwtUtil.generateToken(user.getUsername());
+        RefreshToken newRefreshToken = refreshTokenService.create(user);
+
+        return AuthResponseDTO.TokenInfo.builder()
+                .accessToken(newAccessToken)
+                .refreshToken(newRefreshToken.getToken())
+                .expiryTime(newRefreshToken.getExpiresDate())
+                .build();
+
     }
 }

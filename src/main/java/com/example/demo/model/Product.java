@@ -4,6 +4,7 @@ import com.example.demo.base.BaseModel;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Entity
@@ -25,7 +26,7 @@ public class Product extends BaseModel {
     private Double weight;
 
     @Column(name = "price", nullable = false)
-    private Integer price;
+    private BigDecimal price;
 
     @Column(name = "profit")
     private Integer profit;

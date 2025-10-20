@@ -4,13 +4,14 @@ import com.example.demo.dto.ProductDTO;
 import com.example.demo.exceptions.ProductNotFoundException;
 import com.example.demo.model.*;
 import com.example.demo.repository.*;
+import com.example.demo.utils.CurrentUser;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.swing.text.html.StyleSheet;
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -18,7 +19,7 @@ import java.util.List;
 @Log4j2
 public class ProductService {
 
-    private final ProductRepository productRepo;
+    private final ProductRepo productRepo;
     private final BrandService brandService;
     private final CategoryService categoryService;
     private final TagService tagService;
@@ -36,7 +37,7 @@ public class ProductService {
         Product product = Product.builder()
                 .name(dto.name())
                 .description(dto.description())
-                .price(dto.price() != null ? dto.price() : 0)
+                .price(dto.price() != null ? dto.price() : BigDecimal.valueOf(0))
                 .profit(dto.profit() != null ? dto.profit() : 0)
                 .weight(dto.weight() != null ? dto.weight() : 0.0)
                 .brand(brand)
@@ -48,6 +49,8 @@ public class ProductService {
             f.setProduct(product);
         }
 
+        product.setCreatedBy(CurrentUser.getCurrentUser());
+
         log.info("Product saved: {}", product);
         return productRepo.save(product);
     }
@@ -58,7 +61,7 @@ public class ProductService {
 
         product.setName(dto.name());
         product.setDescription(dto.description());
-        product.setPrice(dto.price() != null ? dto.price() : 0);
+        product.setPrice(dto.price() != null ? dto.price() : BigDecimal.valueOf(0));
         product.setProfit(dto.profit() != null ? dto.profit() : 0);
         product.setWeight(dto.weight() != null ? dto.weight() : 0.0);
         if (dto.brandId() != null) {
@@ -118,8 +121,6 @@ public class ProductService {
     public List<Product> getAllOrderedByDeleted() {
         return productRepo.findAllOrderByDeleted();
     }
-
-
 
 
 }

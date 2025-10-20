@@ -8,6 +8,6 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface FileRepository extends JpaRepository<File, String> {
+public interface FileRepo extends JpaRepository<File, String> {
     List<File> findAllByProduct(Product product);
 }

@@ -6,7 +6,7 @@ import com.example.demo.exceptions.UsernameAlreadyExists;
 import com.example.demo.exceptions.ValidationException;
 import com.example.demo.model.AuthRole;
 import com.example.demo.model.User;
-import com.example.demo.repository.UserRepository;
+import com.example.demo.repository.UserRepo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.context.annotation.Lazy;
@@ -24,10 +24,9 @@ import java.util.Map;
 @Log4j2
 public class UserService {
 
-    private final UserRepository userRepo;
+    private final UserRepo userRepo;
     @Lazy
     private final PasswordEncoder passwordEncoder;
-
     private final AuthRoleService authRoleService;
 
     @Transactional
@@ -66,8 +65,6 @@ public class UserService {
         log.info("User saved with default role USER: {}", savedUser);
         return savedUser;
     }
-
-
 
     @Transactional
     public User update(String id, UserDTO dto) {
@@ -122,6 +119,16 @@ public class UserService {
     @Transactional
     public List<User> getAllOrdered() {
         return userRepo.findAllOrdered();
+    }
+
+    @Transactional
+    public void saveAdmin(User admin) {
+        if (userRepo.existsByUsername(admin.getUsername())) {
+            log.warn("Admin already exists: {}", admin.getUsername());
+            userRepo.findByUsername(admin.getUsername()).orElseThrow();
+            return;
+        }
+        userRepo.save(admin);
     }
 
     @Transactional(readOnly = true)

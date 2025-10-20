@@ -44,6 +44,7 @@ public class CategoryController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ResponseVO<String>> deleteCategory(@PathVariable String id) {
+        categoryService.deleteById(id);
         log.info("Delete Category id: {}", id);
         return ResponseEntity.ok(new ResponseVO<>("Category deleted"));
     }

@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface BrandRepository extends CrudRepository<Brand, String> {
+public interface BrandRepo extends CrudRepository<Brand, String> {
     Optional<Brand> findFirstByName(String name);
     List<Brand> findAll();
 }
