@@ -9,9 +9,11 @@ public record UserDTO(
         @NotBlank(message = "Full name is required")
         String fullName,
 
+        // check minimum size
         @NotNull @NotBlank(message = "Username is required")
         String username,
 
+        // check minimum size
         @NotNull @NotBlank(message = "Password is required")
         String password,
 

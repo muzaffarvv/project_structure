@@ -49,7 +49,9 @@ public class JwtUtil {
 
     public boolean validateJwtToken(String token) {
         try {
+            log.info("Validating token: {}", token);
             Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(token);
+            log.info("Token is valid!");
             return true;
         } catch (SignatureException e) {
             log.error("Invalid JWT signature: {}", e.getMessage());

@@ -52,7 +52,10 @@ public class AuthTokenFilter extends OncePerRequestFilter {
 
     private String parseJwt(HttpServletRequest request) {
         String headerAuth = request.getHeader("Authorization");
+        log.info("Authorization header: {}", request.getHeader("Authorization"));
+
         if (headerAuth != null && headerAuth.startsWith("Bearer ")) {
+            log.info("Bearer {}", headerAuth);
             return headerAuth.substring(7);
         }
         return null;

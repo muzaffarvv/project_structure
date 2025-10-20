@@ -17,7 +17,6 @@ import java.util.List;
 @RequiredArgsConstructor
 @Log4j2
 public class BrandController {
-
     private final BrandService brandService;
 
     @PostMapping

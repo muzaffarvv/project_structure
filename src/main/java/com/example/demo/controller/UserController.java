@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,6 +20,16 @@ import java.util.List;
 public class UserController {
 
     private final UserService userService;
+
+    @PostMapping("/create")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ResponseVO<Boolean>> createUser(@Valid @RequestBody UserDTO userDTO) {
+        log.info("Manually created user: {}", userDTO);
+        String username = userDTO.username();
+        User byUsername = userService.getByUsername(username);
+        byUsername.setCreatedBy(userService.getByUsername("admin"));
+        return ResponseEntity.ok(new ResponseVO<>(userService.save(userDTO) != null));
+    }
 
     @PutMapping("/{id}")
     public ResponseEntity<ResponseVO<User>> updateUser(
@@ -32,6 +43,7 @@ public class UserController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ResponseVO<String>> deleteUser(@PathVariable String id) {
         log.info("Deleting user with ID: {}", id);
         userService.deleteById(id);
@@ -40,6 +52,7 @@ public class UserController {
     }
 
     @PatchMapping("/toggle/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ResponseVO<User>> toggleUserActive(@PathVariable String id) {
         log.info("Toggling active status for user ID: {}", id);
         User user = userService.toggleActiveStatus(id);
@@ -48,6 +61,7 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ResponseVO<User>> getById(@PathVariable String id) {
         log.info("Fetching user by ID: {}", id);
         User user = userService.getById(id);
@@ -62,6 +76,7 @@ public class UserController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ResponseVO<List<User>>> getAllUsers() {
         log.info("Fetching all users...");
         List<User> users = userService.getAllActive();

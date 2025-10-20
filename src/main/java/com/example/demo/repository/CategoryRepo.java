@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface CategoryRepository extends CrudRepository<Category, String> {
+public interface CategoryRepo extends CrudRepository<Category, String> {
     Optional<Category> findFirstByName(String name);
     List<Category> findAll();
 }

@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 @Repository
-public interface AuthRoleRepository extends JpaRepository<AuthRole, String> {
+public interface AuthRoleRepo extends JpaRepository<AuthRole, String> {
     Optional<AuthRole> findByCode(String code);
 
 }

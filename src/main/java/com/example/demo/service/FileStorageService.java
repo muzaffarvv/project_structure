@@ -3,7 +3,8 @@ package com.example.demo.service;
 import com.example.demo.exceptions.FileNotFoundException;
 import com.example.demo.model.File;
 import com.example.demo.model.Product;
-import com.example.demo.repository.FileRepository;
+import com.example.demo.repository.FileRepo;
+import com.example.demo.utils.CurrentUser;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,16 +24,17 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @Log4j2
 public class FileStorageService {
-    private final FileRepository fileRepo;
+    private final FileRepo fileRepo;
 
-    private static final String UPLOAD_DIR = "C:/upload/product";
+    @Value("${file.upload-dir}")
+    private String uploadDir;
 
     public List<File> save(List<MultipartFile> multipartFiles) {
         List<File> savedFiles = new ArrayList<>();
         if (multipartFiles == null || multipartFiles.isEmpty()) return savedFiles;
 
         try {
-            Path uploadPath = Paths.get(UPLOAD_DIR);
+            Path uploadPath = Paths.get(System.getProperty("user.home"), uploadDir);
             Files.createDirectories(uploadPath);
 
             for (MultipartFile file : multipartFiles) {
@@ -50,6 +52,7 @@ public class FileStorageService {
                         .size((int) file.getSize())
                         .build();
 
+                fileEntity.setCreatedBy(CurrentUser.getCurrentUser());
                 fileRepo.save(fileEntity);
                 savedFiles.add(fileEntity);
 
@@ -67,7 +70,7 @@ public class FileStorageService {
     public void delete(String keyName) {
         if (keyName == null || keyName.equals("default.png")) return;
         try {
-            Path path = Paths.get(UPLOAD_DIR).resolve(keyName);
+            Path path = Paths.get(System.getProperty("user.home"), uploadDir, keyName);
             Files.deleteIfExists(path);
             log.info("File deleted: {}", keyName);
         } catch (IOException e) {
@@ -82,6 +85,5 @@ public class FileStorageService {
     public List<File> findAllByProduct(Product product) {
         return fileRepo.findAllByProduct(product);
     }
-
-
 }
+

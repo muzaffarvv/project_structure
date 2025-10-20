@@ -7,6 +7,8 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 @Repository
-public interface TagRepository extends CrudRepository<Tag, String> {
+public interface TagRepo extends CrudRepository<Tag, String> {
+
     Optional<Tag> findByName(String name);
+
 }

@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import org.hibernate.validator.constraints.UUID;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,7 +19,7 @@ public record ProductDTO(
         Integer weight,
 
         @Positive(message = "must be greater than 0")
-        Integer price,
+        BigDecimal price,
 
         @PositiveOrZero(message = "must be 0 or bigger")
         Integer profit,

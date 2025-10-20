@@ -3,12 +3,15 @@ package com.example.demo.controller;
 import com.example.demo.dto.ProductDTO;
 import com.example.demo.exceptions.ResponseVO;
 import com.example.demo.model.Product;
+import com.example.demo.security.CustomUserDetails;
 import com.example.demo.service.ProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -37,6 +40,7 @@ public class ProductController {
     }
 
     @PutMapping(value = "/{id}", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE})
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ResponseVO<Product>> updateProduct(
             @PathVariable String id,
             @RequestPart("product") ProductDTO dto,
@@ -57,13 +61,18 @@ public class ProductController {
 
     @GetMapping//       getAllActiveProducts
     public ResponseEntity<ResponseVO<List<Product>>> getAll() {
+        CustomUserDetails userDetails =
+                (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        log.info("Productlarni ko'rayotgan user: {}", userDetails.getUsername());
         return ResponseEntity.ok(new ResponseVO<>(productService.getAllNonDeleted()));
     }
 
     @GetMapping("/deleted")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ResponseVO<List<Product>>> getAllDeleted() {
         return ResponseEntity.ok(new ResponseVO<>(productService.getAllDeleted()));
     }
+
 
     @GetMapping("/{id}")
     public ResponseEntity<ResponseVO<Product>> getById(@PathVariable String id) {

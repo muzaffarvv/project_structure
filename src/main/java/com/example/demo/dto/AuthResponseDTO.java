@@ -27,6 +27,8 @@ public class AuthResponseDTO {
         private String username;
         private String email;
         private List<RoleInfo> roles;
+        private Instant createdAt;
+        private String createdBy;
     }
 
     @Data

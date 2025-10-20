@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface UserRepository extends JpaRepository<User, String> {
+public interface UserRepo extends JpaRepository<User, String> {
 
     @Query("select u from User u where u.deleted = false")
     List<User> findAllActiveUsers();

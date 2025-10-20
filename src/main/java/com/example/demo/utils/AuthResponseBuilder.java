@@ -1,12 +1,12 @@
-package com.example.demo.service;
+package com.example.demo.utils;
 
 import com.example.demo.dto.AuthResponseDTO;
 import com.example.demo.model.User;
 import com.example.demo.security.RefreshToken;
-import org.springframework.stereotype.Component;
+import lombok.experimental.UtilityClass;
 
-@Component
-public class AuthResponseMapper {
+@UtilityClass
+public class AuthResponseBuilder {
 
     public AuthResponseDTO toDTO(User user, String accessToken, RefreshToken refreshToken) {
         return AuthResponseDTO.builder()
@@ -15,13 +15,14 @@ public class AuthResponseMapper {
                         .fullName(user.getFullName())
                         .username(user.getUsername())
                         .email(user.getEmail())
-                        .roles(
-                                user.getRoles().stream()
-                                        .map(role -> AuthResponseDTO.RoleInfo.builder()
-                                                .name(role.getName())
-                                                .code(role.getCode())
-                                                .build()
-                                        ).toList()
+                        .createdAt(user.getCreated_at())
+                        .createdBy(user.getCreatedBy() != null ? user.getCreatedBy().getId() : null)
+                        .roles(user.getRoles().stream()
+                                .map(role -> AuthResponseDTO.RoleInfo.builder()
+                                        .name(role.getName())
+                                        .code(role.getCode())
+                                        .build())
+                                .toList()
                         )
                         .build()
                 )
@@ -33,4 +34,3 @@ public class AuthResponseMapper {
                 .build();
     }
 }
-
