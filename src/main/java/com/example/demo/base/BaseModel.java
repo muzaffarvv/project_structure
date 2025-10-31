@@ -32,17 +32,17 @@ public abstract class BaseModel {
     @CreatedDate
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     @Column(name = "created_at", updatable = false)
-    private Instant created_at;
+    private Instant createdAt; //TODO default time
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "updated_by", referencedColumnName = "id")
     @LastModifiedBy
-    private User updatedBy;
+    private User updatedBy; //TODO default time
 
     @LastModifiedDate
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     @Column(name = "updated_at")
-    private Instant updated_at;
+    private Instant updatedAt;
 
     @PrePersist
     public void prePersist() {

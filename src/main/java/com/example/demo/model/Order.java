@@ -35,6 +35,7 @@ public class Order extends BaseModel {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
-    private OrderStatus status;
+    @Builder.Default
+    private OrderStatus status =  OrderStatus.CART;
 
 }

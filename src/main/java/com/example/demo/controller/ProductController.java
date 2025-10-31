@@ -26,58 +26,64 @@ public class ProductController {
     private final ProductService productService;
 
     @PostMapping(consumes = {MediaType.MULTIPART_FORM_DATA_VALUE})
-    public ResponseEntity<ResponseVO<Product>> createProduct(
+    public ResponseEntity<ResponseVO<ProductDTO>> createProduct(
             @Valid @RequestPart("product") ProductDTO productDTO,
             @RequestPart(value = "files", required = false) List<MultipartFile> files
     ) {
-        log.info("Create a new product: {}", productDTO);
-        log.info("Number of downloaded files: {}", files != null ? files.size() : 0);
-
-        Product product = productService.save(productDTO, files);
-
-        log.info("New Product saqlandi: {}", product);
-        return ResponseEntity.ok(new ResponseVO<>(product));
+        log.info("Create new product: {}", productDTO);
+        Product saved = productService.save(productDTO, files);
+        log.info("Product saved successfully: {}", saved.getName());
+        return ResponseEntity.ok(new ResponseVO<>(ProductDTO.from(saved)));
     }
 
     @PutMapping(value = "/{id}", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE})
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ResponseVO<Product>> updateProduct(
+    public ResponseEntity<ResponseVO<ProductDTO>> updateProduct(
             @PathVariable String id,
             @RequestPart("product") ProductDTO dto,
             @RequestParam(value = "files", required = false) List<MultipartFile> files
     ) {
-        log.info("Update a product: {}", dto);
-        log.info("Number of downloaded files: {}", files != null ? files.size() : 0);
-        Product product = productService.update(id, dto, files);
-        log.info("Product updated: {}", product);
-        return ResponseEntity.ok(new ResponseVO<>(product));
+        log.info("Updating product: {}", dto);
+        Product updated = productService.update(id, dto, files);
+        log.info("Product updated successfully: {}", updated.getName());
+        return ResponseEntity.ok(new ResponseVO<>(ProductDTO.from(updated)));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ResponseVO<String>> delete(@PathVariable String id) {
         productService.deleteById(id);
-        return ResponseEntity.ok(new ResponseVO<>("Product deleted"));
+        return ResponseEntity.ok(new ResponseVO<>("Product deleted successfully"));
     }
 
-    @GetMapping//       getAllActiveProducts
-    public ResponseEntity<ResponseVO<List<Product>>> getAll() {
+    @GetMapping
+    public ResponseEntity<ResponseVO<List<ProductDTO>>> getAll() {
         CustomUserDetails userDetails =
                 (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        log.info("Productlarni ko'rayotgan user: {}", userDetails.getUsername());
-        return ResponseEntity.ok(new ResponseVO<>(productService.getAllNonDeleted()));
+        log.info("User {} requested all active products", userDetails.getUsername());
+
+        List<ProductDTO> products = productService.getAllNonDeleted()
+                .stream()
+                .map(ProductDTO::from)
+                .toList();
+
+        return ResponseEntity.ok(new ResponseVO<>(products));
     }
 
     @GetMapping("/deleted")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ResponseVO<List<Product>>> getAllDeleted() {
-        return ResponseEntity.ok(new ResponseVO<>(productService.getAllDeleted()));
-    }
+    public ResponseEntity<ResponseVO<List<ProductDTO>>> getAllDeleted() {
+        List<ProductDTO> deletedProducts = productService.getAllDeleted()
+                .stream()
+                .map(ProductDTO::from)
+                .toList();
 
+        return ResponseEntity.ok(new ResponseVO<>(deletedProducts));
+    }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ResponseVO<Product>> getById(@PathVariable String id) {
-        log.info("Get Product id : {}", id);
-        return ResponseEntity.ok(new ResponseVO<>(productService.getById(id)));
+    public ResponseEntity<ResponseVO<ProductDTO>> getById(@PathVariable String id) {
+        log.info("Get product by id: {}", id);
+        Product product = productService.getById(id);
+        return ResponseEntity.ok(new ResponseVO<>(ProductDTO.from(product)));
     }
-
 }

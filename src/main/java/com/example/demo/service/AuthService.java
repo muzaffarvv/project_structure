@@ -6,7 +6,7 @@ import com.example.demo.exceptions.TokenException;
 import com.example.demo.model.User;
 import com.example.demo.security.JwtUtil;
 import com.example.demo.security.RefreshToken;
-import com.example.demo.utils.AuthResponseBuilder;
+import com.example.demo.utils.ResponseBuilder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 @Log4j2
+@Transactional
 public class AuthService {
 
     private final UserService userService;
@@ -23,7 +24,6 @@ public class AuthService {
     private final JwtUtil jwtUtil;
     private final RefreshTokenService refreshTokenService;
 
-    @Transactional
     public boolean register(UserDTO userDTO) {
         log.info("Register request: {}", userDTO.username());
         User savedUser = userService.save(userDTO);
@@ -39,7 +39,6 @@ public class AuthService {
     }
 
 
-    @Transactional
     public AuthResponseDTO login(String username, String password) {
         log.info("Login attempt for username: {}", username);
 
@@ -56,10 +55,9 @@ public class AuthService {
         String accessToken = jwtUtil.generateToken(username);
         RefreshToken refreshToken = refreshTokenService.create(user);
 
-        return AuthResponseBuilder.toDTO(user, accessToken, refreshToken);
+        return ResponseBuilder.toDTO(user, accessToken, refreshToken);
     }
 
-    @Transactional
     public AuthResponseDTO.TokenInfo refreshToken(String refreshToken) {
 
         RefreshToken token = refreshTokenService.getByToken(refreshToken)

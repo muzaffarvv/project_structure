@@ -6,5 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface OrderItemRepo extends JpaRepository<OrderItem, String> {
-
+    void deleteAllByOrderId(String orderId);
 }

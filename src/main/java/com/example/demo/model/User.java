@@ -1,6 +1,7 @@
 package com.example.demo.model;
 
 import com.example.demo.base.BaseModel;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -36,12 +37,12 @@ public class User extends BaseModel {
     @Builder.Default
     private boolean active = true;
 
-
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "user_roles",
             joinColumns = @JoinColumn(name = "user_id"),
             inverseJoinColumns = @JoinColumn(name = "role_id")
     )
+    @JsonIgnoreProperties("users")
     private Set<AuthRole> roles = new HashSet<>();
 }

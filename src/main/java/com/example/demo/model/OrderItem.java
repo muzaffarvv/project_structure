@@ -2,6 +2,7 @@ package com.example.demo.model;
 
 import com.example.demo.base.BaseModel;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Positive;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -27,6 +28,7 @@ public class OrderItem extends BaseModel {
     private BigDecimal unitPrice; // snapshot
 
     @Column(name = "quantity", nullable = false)
+    @Positive
     private int quantity;
 
     @Column(name = "total_price", nullable = false)

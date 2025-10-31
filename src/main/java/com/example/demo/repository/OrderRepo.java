@@ -6,12 +6,18 @@ import com.example.demo.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
 public interface OrderRepo extends JpaRepository<Order, String> {
 
-    Optional<Order> findByUserAndStatus(User user, OrderStatus status);
+    Optional<Order> findByUserIdAndStatus(String userId, OrderStatus status);
 
-    Optional<Order> findByUser(User user);
+    Optional<Order> findByUserId(String userId);
+
+    List<Order> findAllByUserId(String userId);
+
+    List<Order> findAllByStatus(OrderStatus status);
+
 }

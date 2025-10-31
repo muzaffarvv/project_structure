@@ -52,4 +52,10 @@ public class OrderItemService {
         orderItemRepo.deleteById(id);
         log.info("Order item {} deleted", id);
     }
+
+    public void deleteAllByOrderId(String orderId) {
+        orderItemRepo.deleteAllByOrderId(orderId);
+    }
+
+
 }
